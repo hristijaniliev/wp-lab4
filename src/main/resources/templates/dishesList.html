@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Add Dish to Chef</title>
+  <style type="text/css">
+    body {
+      width: 800px;
+      margin: auto;
+      font-family: Arial, sans-serif;
+    }
+    table {
+      width: 100%;
+      margin-top: 20px;
+      border-collapse: collapse;
+    }
+    table, td, th {
+      border: 1px solid black;
+      padding: 10px;
+    }
+    th {
+      background-color: #4CAF50;
+      color: white;
+    }
+    section {
+      float: left;
+      margin: 0 1.5%;
+      width: 63%;
+    }
+    aside {
+      float: right;
+      margin: 0 1.5%;
+      width: 30%;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Select the Dish to add to the Chef</h1>
+  <p th:text="${param.error}"></p>
+  <div sec:authorize="isAuthenticated()">
+    User:
+    <b sec:authentication="name"></b>
+    <form th:action="@{/logout}" method="post">
+      <button type="submit">Logout</button>
+    </form>
+  </div>
+</header>
+<section>
+  <h2>Select dish:</h2>
+  <a sec:authorize="hasRole('ADMIN')" th:href="@{dishes/dish-form}">Add new Dish</a>
+  <form th:action="@{/dishes}" method="GET">
+    <input type="text" name="nameFilter" placeholder="Enter Dish Name">
+    <input type="number" name="preparationFilter" placeholder="Enter Dish Preparation Time">
+    <select name="rankFilter">
+      <option value="">Select Rank</option>
+      <option th:each="r : ${ranks} " th:value="${r}" th:text="${r}"></option>
+    </select>
+    <input type="text" name="ratingFilter" placeholder="Enter Dish Rating">
+    <input type="submit">
+    <a th:href="@{dishes}">Reset</a>
+  </form>
+  <form action="/chefs/save" method="POST">
+    <!-- Dynamically display radio buttons for each dish -->
+    <th:block th:each="dish : ${dishes}">
+      <a sec:authorize="hasRole('ADMIN')" th:href="@{dishes/dish-form/{id}(id = ${dish.id})}">Edit</a>
+      <a sec:authorize="hasRole('ADMIN')" th:href="@{dishes/delete/{id}(id = ${dish.id})}">Delete</a>
+      <input type="radio" name="dishId" th:value="${dish.id}">
+      <span th:text="${dish.name}"></span> (<span th:text="${dish.cuisine}"></span>)<span th:text="| Rating: ${dish.rating}, Rank: ${dish.rank}|"></span><br/>
+    </th:block>
+    <br/>
+    <input type="submit" value="Add dish">
+    <input type="hidden" name="chefId" th:value="${chef != null ? chef.id : null}">
+  </form>
+</section>
+<aside>
+  <table>
+    <tr>
+      <td><b>Chef ID</b></td>
+      <td th:text="${chef != null ? chef.id : 'No Chef Selected'}"></td>
+    </tr>
+    <tr>
+      <td><b>Chef Name</b></td>
+      <td th:text="${chef != null ? chef.firstName + ' ' + chef.lastName : 'No Chef Selected'}"></td>
+    </tr>
+  </table>
+</aside>
+</body>
+</html>

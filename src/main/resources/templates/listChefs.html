@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Restaurant Chefs - Welcome to Our Restaurant</title>
+    <style type="text/css">
+        body {
+            width: 800px;
+            margin: auto;
+            font-family: Arial, sans-serif;
+        }
+        h1 {
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>Welcome to Our Restaurant</h1>
+</header>
+<main>
+    <div sec:authorize="isAuthenticated()">
+        User:
+        <b sec:authentication="name"></b>
+        <form th:action="@{/logout}" method="post">
+            <button type="submit">Logout</button>
+        </form>
+    </div>
+    <h2>Choose a chef:</h2>
+    <a sec:authorize="hasRole('ADMIN')" th:href="@{/chefs/chef-form}">Add Chef</a>
+    <form action="/dishes" method="POST">
+        <!-- Display radio buttons for each chef,
+             the value should be the chef id
+             and the displayed text should be:
+             Name: <firstName> <lastName>, Bio: <bio> -->
+        <th:block th:each="chef : ${chefs}">
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{'chefs/chef-form/{id}' (id = ${chef.id})}">Edit</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{'chefs/delete/{id}' (id = ${chef.id})}">Delete</a>
+            <label>
+                <input type="radio" name="chefId" th:value="${chef.id}"/>
+                Name: <span th:text="${chef.firstName}"></span>
+                <span th:text="${chef.lastName}"></span>,
+                Bio: <span th:text="|${chef.bio} Gender: ${chef.gender}|"></span>
+            </label>
+            <br/>
+        </th:block>
+        <br/>
+        <input type="submit" value="Submit"/>
+        <p th:if="${param.error}" style="font-weight: bolder">Please select a chef.</p>
+    </form>
+</main>
+</body>
+</html>
